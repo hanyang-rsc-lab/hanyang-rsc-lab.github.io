@@ -1,0 +1,18 @@
+.member-page { padding-block: clamp(2.9rem, 7vw, 6.5rem) clamp(3.5rem, 7vw, 6rem); }
+.member-page h1 { margin: 0; font-size: clamp(3rem, 7vw, 6rem); font-weight: 740; line-height: 1.05; letter-spacing: -.065em; }
+.member-intro { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); gap: 2rem; align-items: center; }
+.member-jumps { display: flex; gap: 1.3rem; margin-top: 1.4rem; color: var(--accent); }
+.member-photo { margin: 0; }
+.member-photo img { display: block; width: 100%; height: auto; }
+.member-photo figcaption { margin-top: .55rem; color: var(--muted); font-size: .87rem; }
+.member-group { margin-top: clamp(2.3rem, 5vw, 4.5rem); }
+.member-group h2 { margin: 0 0 1.25rem; font-size: clamp(1.45rem, 2.5vw, 2.1rem); line-height: 1.3; font-weight: 680; letter-spacing: -.04em; }
+.member-list { padding: 0; margin: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 0 2rem; }
+.member-list li { display: flex; gap: 1.1rem; align-items: flex-start; padding: 1.4rem 0; border-top: 1px solid var(--line); }
+.member-list img { flex: none; width: 5.2rem; height: 6.8rem; object-fit: cover; object-position: center 28%; }
+.member-list h3 { font-size: 1.18rem; line-height: 1.3; font-weight: 670; }
+.member-list p { margin: .4rem 0 0; font-size: .96rem; }
+.member-list .member-admitted { font-size: .86rem; color: var(--muted); }
+.member-list li > div { min-width: 0; }
+.member-list a { display: block; width: fit-content; max-width: 100%; overflow-wrap: anywhere; margin-top: .55rem; color: var(--accent); font-size: .9rem; }
+@media(max-width:640px) { .member-intro { grid-template-columns: 1fr; gap: 1.4rem; } }

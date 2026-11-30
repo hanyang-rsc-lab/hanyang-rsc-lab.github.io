@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>논문 추가 | RSC Lab. 로컬 관리</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .paper-editor { width: min(42rem, 90%); margin: 0 auto; padding: clamp(2rem, 5vw, 4rem) 0; }
+    .paper-editor .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
+    .paper-editor h1 { margin: .7rem 0 .4rem; font-size: clamp(1.85rem, 5vw, 2.7rem); line-height: 1.2; letter-spacing: -.05em; }
+    .paper-editor .intro, .paper-editor .help, .paper-editor small { color: var(--muted); }
+    .paper-editor form { margin-top: 1.8rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+    .paper-editor label { display: block; margin: 1.1rem 0 .45rem; font-weight: 650; }
+    .paper-editor small { margin-left: .3rem; font-size: .8rem; font-weight: 500; }
+    .paper-editor .help { margin-bottom: .5rem; font-size: .91rem; }
+    .paper-editor input:not([type=hidden]), .paper-editor select, .paper-editor textarea {
+      display: block; width: 100%; min-width: 0; min-height: 44px; padding: .65rem .8rem;
+      border: 1px solid #8897ad; border-radius: .3rem; background: white; color: var(--ink); font: inherit;
+    }
+    .paper-editor textarea { resize: vertical; }
+    .paper-editor :is(select, textarea):focus-visible { outline: 3px solid #4579ee; outline-offset: 4px; }
+    .paper-editor .error { padding: .7rem .9rem; border-left: 3px solid #9d2535; color: #81212b; background: #fff3f4; }
+    .paper-editor .error:empty { display: none; }
+    .paper-editor button { margin-top: 1.8rem; min-height: 46px; padding: .65rem 1.3rem; border: 0; border-radius: .3rem; background: var(--accent); color: #fff; font-weight: 650; cursor: pointer; }
+    .paper-editor button:hover { background: #193b97; }
+  </style>
+</head>
+<body>
+  <header class="site-header"><div class="wrap header-row">
+    <a class="brand" href="/" aria-label="연구실 홈페이지">
+      <span class="wordmark" lang="en">RSC<span class="brand-point">.</span></span>
+      <span class="affiliation">로컬 논문 관리</span>
+    </a>
+  </div></header>
+  <main class="paper-editor">
+    <a class="back" href="/archive/publications.html">← 논문 목록으로 돌아가기</a>
+    <h1>논문 추가</h1>
+    <p class="intro">저장하면 이 작업 폴더의 논문 목록에서 선택한 분류의 맨 위에 표시됩니다.</p>
+    <form method="post" action="{{ACTION}}">
+      <input type="hidden" name="csrf_token" value="{{TOKEN}}">
+      <input type="hidden" name="submission_id" value="{{SUBMISSION_ID}}">
+      <p class="error" role="alert">{{ERROR}}</p>
+      <label for="paper-category">분류 <small>필수</small></label>
+      <select id="paper-category" name="category" lang="en" required>{{CATEGORY_OPTIONS}}</select>
+      <label for="paper-title">논문 제목 <small>필수</small></label>
+      <textarea id="paper-title" name="title" rows="2" maxlength="500" required>{{TITLE}}</textarea>
+      <label for="paper-authors">저자 <small>필수</small></label>
+      <p class="help" id="authors-help">논문에 표기된 이름과 순서대로 입력해 주세요.</p>
+      <textarea id="paper-authors" name="authors" rows="2" maxlength="2000" required aria-describedby="authors-help">{{AUTHORS}}</textarea>
+      <label for="paper-venue">게재·발표 정보 <small>선택</small></label>
+      <p class="help" id="venue-help">학술지·학회 이름, 연도, 권·호, 쪽수 또는 투고 상태를 입력할 수 있습니다.</p>
+      <textarea id="paper-venue" name="venue" rows="2" maxlength="2000" aria-describedby="venue-help">{{VENUE}}</textarea>
+      <label for="paper-url">DOI 또는 원문 링크 <small>선택</small></label>
+      <p class="help" id="url-help">https://doi.org/로 시작하는 DOI 링크나 원문 전체 주소를 입력해 주세요.</p>
+      <input id="paper-url" name="url" type="url" value="{{URL}}" maxlength="2048" aria-describedby="url-help">
+      <button type="submit">논문 추가</button>
+    </form>
+  </main>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{HEADING}} | RSC Lab. 로컬 관리</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .notice-editor { width: min(42rem, 90%); margin: 0 auto; padding: clamp(2rem, 5vw, 4rem) 0; }
+    .notice-editor .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
+    .notice-editor h1 { margin: .7rem 0 .4rem; font-size: clamp(1.85rem, 5vw, 2.7rem); line-height: 1.2; letter-spacing: -.05em; }
+    .notice-editor .intro, .notice-editor label small { color: var(--muted); }
+    .notice-editor form { margin-top: 1.8rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+    .notice-editor label { display: block; margin: 1.1rem 0 .45rem; font-weight: 650; }
+    .notice-editor small { margin-left: .35rem; font-size: .8rem; font-weight: 500; }
+    .notice-editor input:not([type=hidden]), .notice-editor textarea { display: block; width: 100%; min-width: 0; border: 1px solid #8897ad; border-radius: .3rem; padding: .7rem .8rem; color: var(--ink); background: white; font: inherit; }
+    .notice-editor input[type=date] { max-width: 16rem; min-height: 46px; }
+    .notice-editor textarea { min-height: 11rem; resize: vertical; }
+    .notice-editor textarea:focus-visible { outline: 3px solid #4579ee; outline-offset: 4px; }
+    .notice-editor .error { margin: .6rem 0; padding: .7rem .9rem; border-left: 3px solid #9d2535; color: #81212b; background: #fff3f4; }
+    .notice-editor .error:empty { display: none; }
+    .notice-editor button { margin-top: 1.8rem; min-height: 46px; padding: .65rem 1.3rem; border: 1px solid var(--accent); border-radius: .3rem; background: var(--accent); color: #fff; font-weight: 650; cursor: pointer; }
+    .notice-editor button:hover { background: #193b97; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="/" aria-label="연구실 홈페이지">
+        <span class="wordmark" lang="en">RSC<span class="brand-point">.</span></span>
+        <span class="affiliation">로컬 공지 관리</span>
+      </a>
+    </div>
+  </header>
+  <main class="notice-editor">
+    <a class="back" href="/notices.html">← 공지 목록으로 돌아가기</a>
+    <h1>{{HEADING}}</h1>
+    <p class="intro">{{INTRO}}</p>
+    <form method="post" action="{{ACTION}}">
+      <input type="hidden" name="csrf_token" value="{{TOKEN}}">
+      <input type="hidden" name="submission_id" value="{{SUBMISSION_ID}}">
+      <!-- edit-fields-start -->
+      <input type="hidden" name="revision" value="{{REVISION}}">
+      <!-- edit-fields-end -->
+      <p class="error" role="alert">{{ERROR}}</p>
+      <!-- korean-fields-start -->
+      <label for="notice-title-ko">한국어 제목 <small>필수 · 최대 200자</small></label>
+      <input id="notice-title-ko" name="title_ko" lang="ko" type="text" required maxlength="200" value="{{TITLE_KO}}">
+      <label for="notice-body-ko">한국어 본문 <small>필수 · 최대 20,000자</small></label>
+      <textarea id="notice-body-ko" name="body_ko" lang="ko" rows="6" required maxlength="20000">{{BODY_KO}}</textarea>
+      <!-- korean-fields-end -->
+      <label for="notice-title">영문 제목 <small>필수 · 최대 200자</small></label>
+      <input id="notice-title" name="title" lang="en" type="text" required maxlength="200" value="{{TITLE}}">
+      <label for="notice-body">영문 본문 <small>필수 · 최대 20,000자</small></label>
+      <textarea id="notice-body" name="body" lang="en" rows="6" required maxlength="20000">{{BODY}}</textarea>
+      <label for="notice-event">행사일 <small>선택</small></label>
+      <input id="notice-event" name="event_date" type="date" value="{{EVENT_DATE}}">
+      <button type="submit">{{SUBMIT_LABEL}}</button>
+    </form>
+  </main>
+</body>
+</html>

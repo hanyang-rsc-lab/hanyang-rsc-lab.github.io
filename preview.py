@@ -1,0 +1,231 @@
+"""Open the local research lab website without publishing it."""
+
+import argparse
+from functools import partial
+from html import escape
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import re
+import secrets
+from urllib.parse import parse_qs, urlsplit
+import webbrowser
+
+from notice_board import StaleNoticeError, add_notice, get_notice, update_notice
+from publication_editor import add_publication, category_options
+
+
+ROOT = Path(__file__).resolve().parent
+EDITOR_PATH = "/manage-notices/"
+MANAGE_PATH = "/manage/"
+PUBLICATION_PATH = "/manage-publications/"
+EDIT_NOTICE = re.compile(r"/manage-notices/([a-zA-Z0-9_-]{1,128})/")
+MAX_FORM_BYTES = 512 * 1024
+NOTICE_FORM = {"csrf_token", "submission_id", "title", "body", "event_date"}
+PUBLICATION_FORM = {"csrf_token", "submission_id", "category", "title", "authors", "venue", "url"}
+
+
+def render_editor(template, values):
+    def replace(match):
+        key = match[1]
+        return values[key] if key == "CATEGORY_OPTIONS" else escape(values[key], quote=True)
+
+    return re.sub(r"\{\{([A-Z_]+)\}\}", replace, template)
+
+
+def notice_list_for_editor(markup):
+    tools = (f'<a href="{MANAGE_PATH}">관리 메뉴</a> '
+             f'<a class="notice-compose-link" href="{EDITOR_PATH}">New notice</a>')
+    markup = markup.replace("<!-- notice-admin-tools -->", tools, 1)
+    # Each managed notice uses a stable ID on its details element.
+    return re.sub(
+        r'(<details class="notice-post" id="([a-zA-Z0-9_-]+)"[^>]*>\s*<summary>.*?</summary>)',
+        lambda m: m[1] + f'<p><a href="{EDITOR_PATH}{m[2]}/">Edit notice</a></p>',
+        markup, flags=re.S,
+    )
+
+
+class NoticeManager(SimpleHTTPRequestHandler):
+    """The opt-in, loopback-only editing mode of the ordinary site preview."""
+
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(15)
+
+    def local_host(self):
+        return f"127.0.0.1:{self.server.server_port}"
+
+    def send_html(self, markup, status=200, *, head_only=False):
+        data = markup.encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Frame-Options", "DENY")
+        self.end_headers()
+        if not head_only:
+            self.wfile.write(data)
+
+    def editor(self, path, fields=None, error="", status=200, *, notice=None, head_only=False):
+        fields = fields or {}
+        values = {
+            "ACTION": path,
+            "TOKEN": self.server.csrf_token,
+            "SUBMISSION_ID": fields.get("submission_id") or secrets.token_hex(16),
+            "TITLE": fields.get("title", ""),
+            "ERROR": error,
+        }
+        if path == PUBLICATION_PATH:
+            template = (ROOT / "publication_editor.html").read_text(encoding="utf-8")
+            values.update(CATEGORY_OPTIONS=category_options(fields.get("category", "international-journals")),
+                          AUTHORS=fields.get("authors", ""), VENUE=fields.get("venue", ""), URL=fields.get("url", ""))
+        else:
+            template = (ROOT / "notice_editor.html").read_text(encoding="utf-8")
+            for group, show in (("edit", notice), ("korean", notice and notice["bilingual"])):
+                if not show:
+                    template = re.sub(rf"<!-- {group}-fields-start -->.*?<!-- {group}-fields-end -->", "", template, flags=re.S)
+            values.update(
+                HEADING="공지 수정" if notice else "새 공지 작성",
+                INTRO="저장하면 기존 글에 수정 내용이 반영됩니다." if notice else "저장하면 이 작업 폴더의 공지 목록에 추가됩니다.",
+                SUBMIT_LABEL="수정 저장" if notice else "공지 추가",
+                BODY=fields.get("body", ""), EVENT_DATE=fields.get("event_date", ""),
+                TITLE_KO=fields.get("title_ko", ""), BODY_KO=fields.get("body_ko", ""), REVISION=fields.get("revision", ""),
+            )
+        self.send_html(render_editor(template, values), status, head_only=head_only)
+
+    def load_notice(self, post_id):
+        return get_notice(post_id, board_path=Path(self.directory) / "notices.html")
+
+    def manager_page(self, *, head_only=False):
+        if self.headers.get("Host") != self.local_host():
+            self.send_error(403)
+            return True
+        path = urlsplit(self.path).path
+        if path == MANAGE_PATH:
+            self.send_html((ROOT / "manage_home.html").read_text(encoding="utf-8"), head_only=head_only)
+            return True
+        if path == "/manage/guide/":
+            self.send_html((ROOT / "운영가이드.html").read_text(encoding="utf-8"), head_only=head_only)
+            return True
+        if path in (EDITOR_PATH, PUBLICATION_PATH):
+            self.editor(path, head_only=head_only)
+            return True
+        if match := EDIT_NOTICE.fullmatch(path):
+            try:
+                notice = self.load_notice(match[1])
+            except KeyError:
+                self.send_error(404)
+                return True
+            self.editor(path, notice, notice=notice, head_only=head_only)
+            return True
+        if path == "/notices.html":
+            markup = (Path(self.directory) / "notices.html").read_text(encoding="utf-8")
+            self.send_html(notice_list_for_editor(markup), head_only=head_only)
+            return True
+        if path == "/archive/publications.html":
+            markup = (Path(self.directory) / "archive/publications.html").read_text(encoding="utf-8")
+            links = f'<p><a href="{MANAGE_PATH}">관리 메뉴</a> · <a href="{PUBLICATION_PATH}">Add publication</a></p>'
+            self.send_html(markup.replace("<!-- publication-admin-tools -->", links, 1), head_only=head_only)
+            return True
+        return False
+
+    def do_GET(self):
+        if not self.manager_page():
+            super().do_GET()
+
+    def do_HEAD(self):
+        if not self.manager_page(head_only=True):
+            super().do_HEAD()
+
+    def do_POST(self):
+        path = urlsplit(self.path).path
+        edit = EDIT_NOTICE.fullmatch(path)
+        if path not in (EDITOR_PATH, PUBLICATION_PATH) and not edit:
+            return self.send_error(404)
+        host = self.local_host()
+        if self.headers.get("Host") != host or self.headers.get("Origin", f"http://{host}") != f"http://{host}":
+            return self.send_error(403)
+        if self.headers.get_content_type() != "application/x-www-form-urlencoded":
+            return self.send_error(415)
+        try:
+            length = int(self.headers.get("Content-Length", ""))
+        except ValueError:
+            return self.send_error(400)
+        if not 0 < length <= MAX_FORM_BYTES:
+            return self.send_error(413)
+        try:
+            pairs = parse_qs(self.rfile.read(length).decode(), keep_blank_values=True,
+                             strict_parsing=True, errors="strict", max_num_fields=8)
+        except ValueError:
+            return self.send_error(400)
+        if "csrf_token" not in pairs or any(len(v) != 1 for v in pairs.values()):
+            return self.send_error(400)
+        fields = {key: items[0] for key, items in pairs.items()}
+        if not secrets.compare_digest(fields["csrf_token"].encode(), self.server.csrf_token.encode()):
+            return self.send_error(403)
+        notice = None
+        expected = PUBLICATION_FORM if path == PUBLICATION_PATH else NOTICE_FORM
+        docs = Path(self.directory)
+        try:
+            if edit:
+                notice = self.load_notice(edit[1])
+                expected = NOTICE_FORM | {"revision"}
+                if notice["bilingual"]:
+                    expected |= {"title_ko", "body_ko"}
+            if set(fields) != expected:
+                return self.send_error(400)
+            if path == PUBLICATION_PATH:
+                entry = add_publication(fields["category"], fields["title"], fields["authors"], fields["venue"],
+                                        fields["url"], submission_id=fields["submission_id"],
+                                        board_path=docs / "archive/publications.html")
+                location = f"/archive/publications.html#{entry}"
+            elif edit:
+                entry = update_notice(edit[1], fields["title"], fields["body"], fields["event_date"],
+                                      revision=fields["revision"], title_ko=fields.get("title_ko", ""),
+                                      body_ko=fields.get("body_ko", ""), board_path=docs / "notices.html")
+                location = f"/notices.html#{entry}"
+            else:
+                entry = add_notice(fields["title"], fields["body"], fields["event_date"],
+                                   board_path=docs / "notices.html", submission_id=fields["submission_id"])
+                location = f"/notices.html#{entry}"
+        except KeyError:
+            return self.send_error(404)
+        except StaleNoticeError:
+            return self.editor(path, fields, "다른 수정이 먼저 저장되었습니다. 입력한 내용을 복사한 뒤 공지 목록에서 최신 글을 다시 열어 주세요.", 409, notice=notice)
+        except ValueError as exc:
+            return self.editor(path, fields, str(exc), 422, notice=notice)
+        except (OSError, RuntimeError):
+            return self.editor(path, fields, "파일에 저장할 수 없습니다. 잠시 후 다시 시도해 주세요.", 503, notice=notice)
+        self.send_response(303)
+        self.send_header("Location", location)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=0)
+    parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--manage-notices", action="store_true", help="Open the local notice editor")
+    parser.add_argument("--manage", action="store_true", help="Open the local site management menu")
+    args = parser.parse_args()
+    handler_class = NoticeManager if args.manage_notices or args.manage else SimpleHTTPRequestHandler
+    handler = partial(handler_class, directory=str(ROOT / "docs"))
+    with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
+        start_path = EDITOR_PATH if args.manage_notices else "/"
+        if args.manage:
+            start_path = MANAGE_PATH
+        if args.manage or args.manage_notices:
+            server.csrf_token = secrets.token_urlsafe(32)
+        url = f"http://127.0.0.1:{server.server_port}{start_path}"
+        print(f"RSC Lab. local preview: {url}\nCtrl+C to close.", flush=True)
+        if not args.no_browser:
+            webbrowser.open(url)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
+if __name__ == "__main__":
+    main()
