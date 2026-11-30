@@ -104,7 +104,9 @@ class NoticeManager(SimpleHTTPRequestHandler):
             self.send_html((ROOT / "manage_home.html").read_text(encoding="utf-8"), head_only=head_only)
             return True
         if path == "/manage/guide/":
-            self.send_html((ROOT / "운영가이드.html").read_text(encoding="utf-8"), head_only=head_only)
+            guide = (ROOT / "운영가이드.html").read_text(encoding="utf-8")
+            # The standalone guide sits beside docs/; the preview serves docs/ at /.
+            self.send_html(guide.replace('url("docs/assets/', 'url("/assets/'), head_only=head_only)
             return True
         if path in (EDITOR_PATH, PUBLICATION_PATH):
             self.editor(path, head_only=head_only)

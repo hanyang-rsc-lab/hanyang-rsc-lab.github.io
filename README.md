@@ -2,9 +2,9 @@
 
 [HTML 운영 가이드](운영가이드.html)에서 사이트 구성, 역할별 작업, 파일 위치, 백업·복구와 인계 절차를 볼 수 있습니다. 내려받은 HTML 파일은 브라우저에서 직접 열 수 있습니다.
 
-논문과 공지는 Windows PC에서 `홈페이지 관리.cmd`를 열어 수정합니다. **관리 화면에서 저장하면 그 PC의 파일이 바뀝니다.** GitHub Pages를 연결한 뒤에는 검토한 변경을 GitHub에 올려 공개 홈페이지를 갱신합니다.
+논문과 공지는 Windows PC에 복제한 운영 저장소에서 `홈페이지 관리.cmd`를 열어 수정합니다. **관리 화면에서 저장하면 그 PC의 파일이 바뀝니다.** 미리보기로 확인한 뒤 변경을 커밋하고 `main`에 푸시하면 GitHub Pages가 `docs/`를 게시합니다.
 
-현재 이 폴더는 로컬 이전 작업본입니다. GitHub 저장소 생성, 원격 연결, 업로드와 공개 배포는 연구실에서 게시를 결정한 뒤 진행할 단계입니다.
+[연구실 홈페이지](https://hanyang-rsc-lab.github.io/) · [운영 저장소](https://github.com/hanyang-rsc-lab/hanyang-rsc-lab.github.io) · [배포 진행 상황](https://github.com/hanyang-rsc-lab/hanyang-rsc-lab.github.io/actions)
 
 ## PC에서 논문과 공지 관리하기
 
