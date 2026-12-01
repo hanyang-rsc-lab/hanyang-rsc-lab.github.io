@@ -11,6 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 import webbrowser
 
 from notice_board import StaleNoticeError, add_notice, get_notice, update_notice
+from publish_web import PUBLISH_PATH, show_publish_review, submit_publish_review
 from publication_editor import (
     CATEGORIES, StalePublicationError, add_publication, category_options,
     read_publications, update_publication,
@@ -27,6 +28,7 @@ MAX_FORM_BYTES = 512 * 1024
 NOTICE_FORM = {"csrf_token", "submission_id", "title", "body", "event_date"}
 PUBLICATION_FORM = {"csrf_token", "submission_id", "category", "title", "authors", "venue", "url", "support"}
 PUBLICATION_EDIT_FORM = (PUBLICATION_FORM - {"submission_id", "category"}) | {"revision"}
+PUBLISH_HINT = f'<a lang="ko" href="{PUBLISH_PATH}">변경사항 게시</a>'
 
 
 def render_editor(template, values):
@@ -38,8 +40,8 @@ def render_editor(template, values):
 
 
 def notice_list_for_editor(markup):
-    tools = (f'<a href="{MANAGE_PATH}">관리 메뉴</a> '
-             f'<a class="notice-compose-link" href="{EDITOR_PATH}">New notice</a>')
+    tools = (f'<a lang="ko" href="{MANAGE_PATH}">관리 메뉴</a> '
+             f'<a class="notice-compose-link" href="{EDITOR_PATH}">New notice</a> {PUBLISH_HINT}')
     markup = markup.replace("<!-- notice-admin-tools -->", tools, 1)
     # Each managed notice uses a stable ID on its details element.
     return re.sub(
@@ -65,7 +67,7 @@ def publication_list_for_editor(markup):
         offset = paper.end
     parts.append(markup[offset:])
     tools = (f'<p lang="ko"><a href="{MANAGE_PATH}">관리 메뉴</a> · '
-             f'<a href="{PUBLICATION_PATH}">논문 추가</a></p>')
+             f'<a href="{PUBLICATION_PATH}">논문 추가</a> · {PUBLISH_HINT}</p>')
     return "".join(parts).replace("<!-- publication-admin-tools -->", tools, 1)
 
 
@@ -121,7 +123,6 @@ class NoticeManager(SimpleHTTPRequestHandler):
                     template = re.sub(rf"<!-- {group}-fields-start -->.*?<!-- {group}-fields-end -->", "", template, flags=re.S)
             values.update(
                 HEADING="공지 수정" if notice else "새 공지 작성",
-                INTRO="저장하면 기존 글에 수정 내용이 반영됩니다." if notice else "저장하면 이 작업 폴더의 공지 목록에 추가됩니다.",
                 SUBMIT_LABEL="수정 저장" if notice else "공지 추가",
                 BODY=fields.get("body", ""), EVENT_DATE=fields.get("event_date", ""),
                 TITLE_KO=fields.get("title_ko", ""), BODY_KO=fields.get("body_ko", ""), REVISION=fields.get("revision", ""),
@@ -144,6 +145,9 @@ class NoticeManager(SimpleHTTPRequestHandler):
             return True
         request_url = urlsplit(self.path)
         path = request_url.path
+        if path == PUBLISH_PATH:
+            show_publish_review(self, head_only=head_only)
+            return True
         if path == MANAGE_PATH:
             self.send_html((ROOT / "manage_home.html").read_text(encoding="utf-8"), head_only=head_only)
             return True
@@ -200,6 +204,8 @@ class NoticeManager(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = urlsplit(self.path).path
+        if path == PUBLISH_PATH:
+            return submit_publish_review(self)
         edit = EDIT_NOTICE.fullmatch(path)
         edit_paper = EDIT_PUBLICATION.fullmatch(path)
         if path not in (EDITOR_PATH, PUBLICATION_PATH) and not (edit or edit_paper):

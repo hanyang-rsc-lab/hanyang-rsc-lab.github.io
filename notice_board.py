@@ -2,6 +2,7 @@
 
 from contextlib import contextmanager
 from datetime import date
+from difflib import unified_diff
 import errno
 from hashlib import sha256
 from html import escape
@@ -291,6 +292,90 @@ def get_notice(post_id, *, board_path=DEFAULT_BOARD):
     source = Path(board_path).read_bytes().decode("utf-8")
     record, _ = _read_notice(post_id, source)
     return record
+
+
+_REVIEW_POST = re.compile(
+    r'^(?P<indent>[ \t]*)<details class="notice-post" id="(?P<id>[A-Za-z0-9_-]{1,128})"'
+    r'(?=[ >]).*?</details>(?P<eol>\r?\n|$)', re.MULTILINE | re.DOTALL,
+)
+
+
+def _review_post(match):
+    record, lookup = _read_notice(match["id"], match[0])
+    attrs = lookup.matches[0]
+    previous = attrs.get("data-previous-revision", "")
+    digest = attrs.get("data-content-hash", "")
+    if any(value and not re.fullmatch(r"[a-f0-9]{64}", value) for value in (previous, digest)):
+        raise ValueError("Unexpected notice metadata.")
+    post = _render_post(record["id"], digest, record["title"], record["body"],
+                        _event_day(record["event_date"]), date.fromisoformat(record["posted_date"]),
+                        title_ko=record["title_ko"], body_ko=record["body_ko"], previous=previous)
+    newline = "\r\n" if "\r\n" in match[0] else "\n"
+    if indent(post, match["indent"]).replace("\n", newline) + match["eol"] != match[0]:
+        raise ValueError("Notice markup differs from the editor format.")
+    return record, attrs
+
+
+def summarize_notice_changes(before, after):
+    """Describe saved fields only when every change is covered by the notice editor format."""
+    old_posts = {m["id"]: m for m in _REVIEW_POST.finditer(before)}
+    marker = re.search(r"^([ \t]*)" + re.escape(MARKER) + r"[ \t]*(\r?\n)", after, re.MULTILINE)
+    if marker is None or after.count(MARKER) != 1:
+        return None
+    insertion = marker.end()
+    cursor = 0
+    restored, reviews = [], []
+    seen = set()
+    labels = (("title_ko", "한글 제목"), ("title", "영문 제목"), ("event_date", "행사일"),
+              ("body_ko", "한글 본문"), ("body", "영문 본문"))
+    for match in _REVIEW_POST.finditer(after):
+        old = old_posts.pop(match["id"], None)
+        if match["id"] in seen:
+            return None
+        seen.add(match["id"])
+        restored.extend((after[cursor:match.start()], old[0] if old else ""))
+        cursor = match.end()
+        if old and old[0] == match[0]:
+            continue
+        try:
+            record, attrs = _review_post(match)
+            digest = attrs.get("data-content-hash")
+            if old:
+                prior, old_attrs = _review_post(old)
+                if (not attrs.get("data-previous-revision") or digest != old_attrs.get("data-content-hash")
+                        or prior["posted_date"] != record["posted_date"] or prior["bilingual"] != record["bilingual"]
+                        or old["indent"] != match["indent"] or old["eol"] != match["eol"]):
+                    return None
+            else:
+                if (match.start() != insertion or match["indent"] != marker[1] or match["eol"] != marker[2]
+                        or record["bilingual"] or not digest or not re.fullmatch(r"notice-[a-f0-9]{32}", match["id"])):
+                    return None
+                if not attrs.get("data-previous-revision"):
+                    fields = [record[key] for key in ("title", "body", "event_date")]
+                    if sha256(json.dumps(fields, ensure_ascii=False).encode("utf-8")).hexdigest() != digest:
+                        return None
+                insertion = match.end()
+        except (KeyError, ValueError, RuntimeError):
+            return None
+
+        lines = [f"{'수정한' if old else '추가한'} 공지 · {record['title_ko'] or record['title']}"]
+        for field, label in labels:
+            value = record[field]
+            if old:
+                if value == prior[field]:
+                    continue
+                lines.append(label)
+                diff = unified_diff(prior[field].splitlines(), value.splitlines(), n=0, lineterm="")
+                lines.extend(row for row in list(diff)[2:] if not row.startswith("@@"))
+            elif value:
+                lines.extend((label, value))
+        if len(lines) == 1:
+            return None
+        if not old:
+            lines.append("게시일 " + record["posted_date"])
+        reviews.append("\n".join(lines))
+    restored.append(after[cursor:])
+    return "\n\n".join(reviews) if reviews and not old_posts and "".join(restored) == before else None
 
 
 def update_notice(post_id, title, body, event_date="", *, revision, title_ko="", body_ko="", board_path=DEFAULT_BOARD):
