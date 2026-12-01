@@ -16,7 +16,7 @@ from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile, ZipInfo
 OPERATIONS = (
     "README.md", "운영가이드.html", ".gitignore", "홈페이지 관리.cmd", "로컬 미리보기.cmd", "공지 작성.cmd",
     "preview.py", "manage_home.html", "notice_board.py", "notice_editor.html",
-    "publication_editor.py", "publication_editor.html", "package_site.py",
+    "publication_editor.py", "publication_editor.html", "논문 게시.cmd", "publish_papers.py", "package_site.py",
 )
 PUBLIC_PAGES = (
     "docs/index.html", "docs/member.html", "docs/archive/publications.html",

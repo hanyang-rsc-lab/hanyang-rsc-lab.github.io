@@ -110,7 +110,7 @@ def _link(value):
     return url
 
 
-def add_publication(category, title, authors, venue="", url="", *, board_path=DEFAULT_BOARD, submission_id):
+def add_publication(category, title, authors, venue="", url="", *, support="", board_path=DEFAULT_BOARD, submission_id):
     """Prepend one paper and return its HTML ID. Replaying the same submission is safe."""
     if category not in CATEGORIES:
         raise ValueError("Select an existing paper category.")
@@ -118,10 +118,14 @@ def add_publication(category, title, authors, venue="", url="", *, board_path=DE
     authors = _field(authors, "Authors", 2000)
     venue = _field(venue, "Publication details", 2000, optional=True)
     url = _link(url)
+    support = _field(support, "Support", 2000, optional=True)
     if not isinstance(submission_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", submission_id):
         raise ValueError("Invalid submission ID.")
     paper_id = "publication-" + sha256(submission_id.encode("ascii")).hexdigest()[:32]
-    payload = json.dumps([category, title, authors, venue, url], ensure_ascii=False)
+    content = [category, title, authors, venue, url]
+    if support:  # Keep the original digest for submissions without funding information.
+        content.append(support)
+    payload = json.dumps(content, ensure_ascii=False)
     digest = sha256(payload.encode("utf-8")).hexdigest()
     board = Path(board_path).resolve(strict=True)
     with _board_lock(board):
@@ -143,6 +147,8 @@ def add_publication(category, title, authors, venue="", url="", *, board_path=DE
         if venue:
             label = "Submitted to" if category == "work-in-progress" else "Publication details"
             detail += f'<div><dt>{label}</dt><dd>{escape(venue)}</dd></div>'
+        if support:
+            detail += f'<div><dt>Support</dt><dd>{escape(support)}</dd></div>'
         article = (
             f'<article class="pub-entry" data-item id="{paper_id}" data-content-hash="{digest}">'
             f'<h3>{number}. {heading}</h3><dl>{detail}</dl></article>'

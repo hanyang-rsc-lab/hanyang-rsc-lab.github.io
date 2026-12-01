@@ -53,6 +53,8 @@
     .note { background:var(--wash); border-left:3px solid #4a887e; padding:.65rem .9rem; margin-top:1rem; }
     .file { font-family:ui-monospace,Consolas,monospace; font-size:.92em; }
     code { font-family:ui-monospace,Consolas,monospace; font-size:.92em; background:#edf1ef; padding:.06rem .25rem; border-radius:.18rem; }
+    pre { padding:.7rem .9rem; background:#edf1ef; overflow-x:auto; }
+    pre code { padding:0; }
     table { width:100%; border-collapse:collapse; margin:.65rem 0; text-align:left; font-size:.96rem; }
     th,td { border-bottom:1px solid var(--line); padding:.6rem .55rem; vertical-align:top; }
     thead th { font-size:.84rem; color:var(--muted); border-top:1px solid #8fa39d; }
@@ -123,21 +125,34 @@
       </section>
       <section id="local"><h2>내 PC에서 시작</h2>
         <ol>
-          <li>Windows 탐색기에서 <strong>rsc_homepage</strong> 작업 폴더를 엽니다. 다른 PC에서는 원하는 위치에 폴더를 복사하거나 전체 작업용 ZIP의 압축을 풉니다. 폴더를 열면 <code>docs/</code>와 <code>홈페이지 관리.cmd</code>가 함께 보입니다.</li>
+          <li>Windows 탐색기에서 연구실 GitHub 저장소를 복제한 <strong>hanyang-rsc-lab.github.io</strong> 폴더를 엽니다. 이곳에 <code>docs/</code>와 <code>홈페이지 관리.cmd</code>가 함께 보입니다. ZIP 복사본으로도 로컬 편집을 연습할 수 있습니다.</li>
           <li>터미널에서 <code>python --version</code>을 확인합니다. 이 작업본을 검증한 버전은 <strong>Python 3.12.6</strong>입니다. 관리 프로그램은 Python 표준 라이브러리로 실행됩니다.</li>
-          <li>GitHub 운영을 시작한 뒤에는 각자 복제한 저장소에서 GitHub Desktop의 <strong>Fetch origin</strong>을 누르고, 변경이 있으면 <strong>Pull origin</strong>을 눌러 최신 파일을 받습니다.</li>
+          <li>매번 편집을 시작하기 전에 GitHub Desktop에서 연구실 저장소와 <code>main</code> 브랜치를 선택합니다. <strong>Fetch origin</strong>을 누르고 <strong>Pull origin</strong>이 나타나면 눌러 다른 관리자의 변경을 받습니다.</li>
           <li>편집할 때는 <strong>홈페이지 관리.cmd</strong>를 두 번 클릭합니다. 브라우저에 논문 추가, 새 공지 작성, 기존 공지 수정 메뉴가 열립니다. 방문자 화면만 보려면 <strong>로컬 미리보기.cmd</strong>를 엽니다.</li>
         </ol>
         <p class="note">작업하는 동안 명령 창을 열어 두고, 마치면 창에서 <kbd>Ctrl</kbd> + <kbd>C</kbd>를 누릅니다. <code>127.0.0.1</code>은 해당 PC의 주소입니다. 외부 휴대폰에서는 배포 후 받은 Pages 주소로 접속합니다.</p>
       </section>
-      <section id="papers"><h2>기존 분류에 논문 실적 한 건 추가</h2>
+      <section id="papers"><h2>논문 한 건 추가하고 게시하기</h2>
         <ol>
-          <li><strong>홈페이지 관리 → 논문 실적 추가</strong>를 선택합니다.</li>
-          <li>국제 저널이면 기본값 <strong>International Journals</strong>, 국내 저널이면 <strong>Domestic Journals</strong>를 선택합니다. 국제·국내 학회와 <strong>Work in Progress</strong>도 기존 분류에서 선택할 수 있습니다.</li>
-          <li><strong>논문 제목</strong>과 <strong>저자</strong>를 원문 표기와 저자 순서에 맞춰 입력합니다. <strong>게재·발표 정보</strong>에는 학술지명, 연도, 권·호, 쪽수 또는 논문번호를 넣습니다. DOI가 있으면 <code>https://doi.org/…</code> 형식의 전체 링크를 입력합니다. 게재 정보와 링크는 선택 사항입니다.</li>
-          <li><strong>논문 추가</strong>를 누릅니다. 선택한 분류의 맨 위에 새 번호가 붙습니다. Publications에서 제목 검색과 원문 링크를 확인합니다.</li>
+          <li><strong>홈페이지 관리.cmd</strong>를 두 번 클릭합니다. 준비·투고 중인 논문은 <strong>Work in Progress 추가</strong>, 국제 저널 게재 논문은 <strong>International Journals 추가</strong>를 누릅니다. 국내 저널과 학회 발표는 <strong>논문 실적 추가</strong>에서 분류를 고릅니다.</li>
+          <li>필수 항목인 <strong>논문 제목</strong>과 <strong>저자</strong>를 입력합니다. 저자 이름과 순서는 원문을 따릅니다.</li>
+          <li><strong>게재·발표 정보</strong>에는 준비 중인 논문의 목표 학술지와 투고 상태, 또는 게재된 논문의 학술지명·연도·권(호)·쪽수나 논문번호를 입력할 수 있습니다. DOI가 있으면 <code>https://doi.org/…</code> 형식의 전체 주소를 넣습니다. <strong>연구비 지원</strong>을 입력하면 논문 상세 정보의 <strong>Support</strong>에 표시됩니다.</li>
+          <li><strong>논문 추가</strong>를 눌러 PC에 저장합니다. 로컬 Publications에서 선택한 분류의 맨 위에 새 논문이 표시되는지 확인하고 원문 링크가 있으면 열어 봅니다.</li>
+          <li>같은 폴더에서 <strong>논문 게시.cmd</strong>를 두 번 클릭합니다. 변경 내용을 읽고 게시 확인 질문에 <kbd>y</kbd>를 입력한 뒤 <kbd>Enter</kbd>를 누릅니다. 도구가 <code>docs/archive/publications.html</code> 한 파일을 커밋하고 <code>origin/main</code>에 푸시합니다. 배포가 끝나면 글을 확인합니다. <a href="https://hanyang-rsc-lab.github.io/archive/publications.html">공개 논문 목록</a> · <a href="https://github.com/hanyang-rsc-lab/hanyang-rsc-lab.github.io/actions">배포 진행 상황</a></li>
         </ol>
         <p>저장 파일은 <code>docs/archive/publications.html</code>입니다. 관리 화면은 신규 실적 등록을 지원합니다. 기존 실적의 오탈자를 바로잡을 때는 이 파일에서 해당 제목을 찾아 문구를 수정하고, 미리보기에서 확인합니다.</p>
+        <h3>Git CMD에서 직접 게시할 때</h3>
+        <p>운영 저장소 폴더에서 편집 전에 다음 명령을 실행합니다. 현재 브랜치가 <code>main</code>인지, 이전 작업의 미게시 변경이나 커밋이 있는지 확인합니다.</p>
+        <pre><code>git fetch origin
+git status -sb
+git pull --ff-only origin main</code></pre>
+        <p>로컬에서 저장하고 미리보기를 확인한 뒤 논문 파일만 게시합니다.</p>
+        <pre><code>git diff -- docs/archive/publications.html
+git add -- docs/archive/publications.html
+git commit --only -m "논문 목록 갱신" -- docs/archive/publications.html
+git push origin main</code></pre>
+        <p>논문 게시 도구는 다른 파일을 편집 중이거나 이미 스테이징한 상태에서도 사용할 수 있습니다. 현재 논문 파일의 변경 전체가 한 커밋에 들어갑니다. 다른 작업의 미전송 커밋은 내용을 확인해 별도로 처리합니다. 다른 관리자가 먼저 게시했다면 그 변경을 받아 논문 내용을 확인한 뒤 다시 게시합니다.</p>
+        <p>Git이 작성자 정보를 요청하면 이 저장소에서 <code>git config user.name "본인 이름"</code>과 <code>git config user.email "본인 Git 이메일"</code>을 설정합니다.</p>
       </section>
       <section id="notices"><h2>공지 작성·수정</h2>
         <h3>새 공지 올리기</h3>
@@ -173,7 +188,7 @@
           <tr><th scope="row"><span class="file">docs/archive/publications.html · docs/archive/alumni.html</span></th><td>논문·동문 자료. 논문 추가는 관리 도구를 사용합니다. 직접 고칠 때는 이미 쓰는 글 ID와 관리용 HTML 주석을 보존합니다.</td></tr>
           <tr><th scope="row"><span class="file">docs/notices.html</span></th><td>공지 목록과 본문. 관리 화면에서 저장하면 게시판이 이 파일에 기록됩니다.</td></tr>
           <tr><th scope="row"><span class="file">docs/assets/ · CSS · JS</span></th><td>사진·논문 첨부·글꼴과 라이선스는 assets에 있습니다. <code>docs/styles.css</code>는 공통 디자인, <code>docs/archive/archive.js</code>는 검색과 분류 탭을 담당합니다. Pages용 <code>docs/.nojekyll</code>도 함께 보관합니다.</td></tr>
-          <tr><th scope="row"><span class="file">*.cmd · preview.py · manage_home.html</span></th><td>로컬 실행 및 관리자 메뉴. 글쓰기 폼과 저장 코드는 <code>publication_editor.html/.py</code>, <code>notice_editor.html</code>, <code>notice_board.py</code>에 있습니다.</td></tr>
+          <tr><th scope="row"><span class="file">*.cmd · preview.py · manage_home.html</span></th><td>로컬 실행 및 관리자 메뉴. 글쓰기 폼과 저장 코드는 <code>publication_editor.html/.py</code>, <code>notice_editor.html</code>, <code>notice_board.py</code>에 있습니다. <code>논문 게시.cmd</code>는 <code>publish_papers.py</code>를 실행해 논문 변경을 게시합니다.</td></tr>
           <tr><th scope="row"><span class="file">운영가이드.html · README.md · package_site.py · .gitignore</span></th><td>담당자용 안내서, 운영 ZIP 생성 도구, Git 제외 설정. 저장소 최상위에 보관합니다.</td></tr>
         </tbody></table>
         <p class="note">공개 저장소에서는 <code>docs/</code> 밖의 파일도 GitHub에서 열람할 수 있습니다. 비공개 동문 연락처, 퇴임식 명단 엑셀, 계정 비밀번호는 연구실의 접근 제한 저장 공간에 보관합니다.</p>

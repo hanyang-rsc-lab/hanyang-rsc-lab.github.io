@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 import webbrowser
 
 from notice_board import StaleNoticeError, add_notice, get_notice, update_notice
-from publication_editor import add_publication, category_options
+from publication_editor import CATEGORIES, add_publication, category_options
 
 
 ROOT = Path(__file__).resolve().parent
@@ -21,7 +21,7 @@ PUBLICATION_PATH = "/manage-publications/"
 EDIT_NOTICE = re.compile(r"/manage-notices/([a-zA-Z0-9_-]{1,128})/")
 MAX_FORM_BYTES = 512 * 1024
 NOTICE_FORM = {"csrf_token", "submission_id", "title", "body", "event_date"}
-PUBLICATION_FORM = {"csrf_token", "submission_id", "category", "title", "authors", "venue", "url"}
+PUBLICATION_FORM = {"csrf_token", "submission_id", "category", "title", "authors", "venue", "url", "support"}
 
 
 def render_editor(template, values):
@@ -77,7 +77,8 @@ class NoticeManager(SimpleHTTPRequestHandler):
         if path == PUBLICATION_PATH:
             template = (ROOT / "publication_editor.html").read_text(encoding="utf-8")
             values.update(CATEGORY_OPTIONS=category_options(fields.get("category", "international-journals")),
-                          AUTHORS=fields.get("authors", ""), VENUE=fields.get("venue", ""), URL=fields.get("url", ""))
+                          AUTHORS=fields.get("authors", ""), VENUE=fields.get("venue", ""),
+                          URL=fields.get("url", ""), SUPPORT=fields.get("support", ""))
         else:
             template = (ROOT / "notice_editor.html").read_text(encoding="utf-8")
             for group, show in (("edit", notice), ("korean", notice and notice["bilingual"])):
@@ -99,7 +100,8 @@ class NoticeManager(SimpleHTTPRequestHandler):
         if self.headers.get("Host") != self.local_host():
             self.send_error(403)
             return True
-        path = urlsplit(self.path).path
+        request_url = urlsplit(self.path)
+        path = request_url.path
         if path == MANAGE_PATH:
             self.send_html((ROOT / "manage_home.html").read_text(encoding="utf-8"), head_only=head_only)
             return True
@@ -109,7 +111,12 @@ class NoticeManager(SimpleHTTPRequestHandler):
             self.send_html(guide.replace('url("docs/assets/', 'url("/assets/'), head_only=head_only)
             return True
         if path in (EDITOR_PATH, PUBLICATION_PATH):
-            self.editor(path, head_only=head_only)
+            fields = {}
+            if path == PUBLICATION_PATH:
+                categories = parse_qs(request_url.query, keep_blank_values=True).get("category", [])
+                if len(categories) == 1 and categories[0] in CATEGORIES:
+                    fields["category"] = categories[0]
+            self.editor(path, fields, head_only=head_only)
             return True
         if match := EDIT_NOTICE.fullmatch(path):
             try:
@@ -164,6 +171,8 @@ class NoticeManager(SimpleHTTPRequestHandler):
         fields = {key: items[0] for key, items in pairs.items()}
         if not secrets.compare_digest(fields["csrf_token"].encode(), self.server.csrf_token.encode()):
             return self.send_error(403)
+        if path == PUBLICATION_PATH:
+            fields.setdefault("support", "")  # Forms opened before the funding field was added.
         notice = None
         expected = PUBLICATION_FORM if path == PUBLICATION_PATH else NOTICE_FORM
         docs = Path(self.directory)
@@ -177,7 +186,7 @@ class NoticeManager(SimpleHTTPRequestHandler):
                 return self.send_error(400)
             if path == PUBLICATION_PATH:
                 entry = add_publication(fields["category"], fields["title"], fields["authors"], fields["venue"],
-                                        fields["url"], submission_id=fields["submission_id"],
+                                        fields["url"], support=fields["support"], submission_id=fields["submission_id"],
                                         board_path=docs / "archive/publications.html")
                 location = f"/archive/publications.html#{entry}"
             elif edit:
