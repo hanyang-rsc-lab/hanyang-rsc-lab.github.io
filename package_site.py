@@ -21,6 +21,7 @@ OPERATIONS = (
 PUBLIC_PAGES = (
     "docs/index.html", "docs/member.html", "docs/archive/publications.html",
     "docs/archive/alumni.html", "docs/notices.html",
+    "docs/google2c14b93fe8e4f099.html",
 )
 PUBLIC_EXCEPTIONS = {"docs/.nojekyll", "docs/assets/fonts/OFL.txt", "docs/robots.txt"}
 PUBLIC_SUFFIXES = {".html", ".css", ".js", ".jpg", ".png", ".webp", ".pdf", ".woff2"}
