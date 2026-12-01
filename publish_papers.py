@@ -1,22 +1,20 @@
 """Review and publish the saved Publications page to origin/main."""
 
-from html import unescape
 from pathlib import Path
-import re
 import subprocess
 import sys
 
-from publication_editor import CATEGORIES, ENTRY, _slots
+from publication_editor import (
+    CATEGORIES, ENTRY, _slots, read_publications, render_publication_add, render_publication_edit,
+)
 
 
 ROOT = Path(__file__).resolve().parent
 PAGE = "docs/archive/publications.html"
 PENDING = "refs/rsc/pending-publications"
-EDITOR_DETAIL = r"<div><dt>(Authors|Publication details|Submitted to|Support)</dt><dd>([^<>]+)</dd></div>"
-EDITOR_BODY = re.compile(
-    r'\. (?:<a href="(?P<url>[^"<>]+)">(?P<linked>[^<>]+)</a>|(?P<plain>[^<>]+))</h3>'
-    rf"<dl>(?P<details>(?:{EDITOR_DETAIL})+)</dl></article>"
-)
+REVIEW_FIELDS = {
+    "title": "Title", "authors": "Authors", "venue": "게재·발표 정보", "support": "Support", "url": "URL",
+}
 REMOTE_GUIDANCE = (
     "로컬과 GitHub의 커밋이 다릅니다. GitHub Desktop에서 History와 Fetch origin을 "
     "확인하세요. 원격 변경을 받아 검토하고, 기존 미전송 커밋은 내용을 확인한 뒤 "
@@ -53,41 +51,60 @@ def changes(*revisions):
     return git("diff", "--no-color", "--no-ext-diff", "--no-textconv", *revisions, "--", PAGE)
 
 
-def summarize_additions(before, after):
-    """Show editor fields only when removing the new entries restores the entire original page."""
+def summarize_changes(before, after):
+    """Show field-level changes only if they explain the complete diff."""
     try:
-        old_slots = _slots(before)
-        new_slots = _slots(after)
-    except RuntimeError:
+        old_by_id = {paper.id: paper for paper in read_publications(before)}
+        papers = read_publications(after)
+        insert_at = {key: slot.start("entries") for key, slot in _slots(after).items()}
+    except (KeyError, RuntimeError, ValueError):
         return None
-    restored = after
-    papers = []
-    for key, slot in reversed(list(new_slots.items())):
-        extra = len(slot["entries"]) - len(old_slots[key]["entries"])
-        if extra <= 0:
+
+    additions, edits, restored = [], [], []
+    cursor = 0
+    for paper in papers:
+        article = after[paper.start:paper.end]
+        old = old_by_id.pop(paper.id, None)
+        original = before[old.start:old.end] if old else ""
+        restored.extend((after[cursor:paper.start], original))
+        cursor = paper.end
+        if original == article:
             continue
-        added = slot["entries"][:extra]
-        entries = list(ENTRY.finditer(added))
-        if "".join(entry[0] for entry in entries) != added:
+        fields = {key: getattr(paper, key) for key in REVIEW_FIELDS}
+        lines = [f"[{CATEGORIES[paper.category]}] {paper.number}. {paper.title}"]
+        try:
+            if old is None:
+                entry = ENTRY.fullmatch(article)
+                if not entry or paper.start != insert_at[paper.category]:
+                    return None
+                expected = render_publication_add(paper.id, paper.number, paper.category,
+                                                  **fields, submission_digest=entry["submission"])
+                insert_at[paper.category] = paper.end
+                lines.extend(f"  {REVIEW_FIELDS[key]}: {value}" for key, value in fields.items()
+                             if value and key != "title")
+                additions.append("\n".join(lines))
+            else:
+                if old.category != paper.category or old.number != paper.number:
+                    return None
+                expected = render_publication_edit(before, old, **fields)
+                for key, value in fields.items():
+                    previous = getattr(old, key)
+                    if previous != value:
+                        lines.append(f"  {REVIEW_FIELDS[key]}: {previous or '(비어 있음)'} → {value or '(비어 있음)'}")
+                if len(lines) == 1:
+                    return None
+                edits.append("\n".join(lines))
+        except (RuntimeError, ValueError):
             return None
-        group = []
-        for entry in entries:
-            body = EDITOR_BODY.fullmatch(added, entry.end("number"), entry.end())
-            if not body:
-                return None
-            title = unescape(body["linked"] or body["plain"])
-            lines = [f"[{CATEGORIES[key]}] {title}"]
-            for label, value in re.findall(EDITOR_DETAIL, body["details"]):
-                lines.append(f"  {label}: {unescape(value)}")
-            if body["url"]:
-                lines.append(f"  URL: {unescape(body['url'])}")
-            group.append("\n".join(lines))
-        papers[:0] = group
-        start = slot.start("entries")
-        restored = restored[:start] + restored[start + extra:]
-    if papers and restored == before:
-        return f"추가한 논문 {len(papers)}건\n\n" + "\n\n".join(papers)
-    return None
+        if article != expected:
+            return None
+
+    restored.append(after[cursor:])
+    if old_by_id or "".join(restored) != before:
+        return None
+    groups = [f"{label} 논문 {len(items)}건\n\n" + "\n\n".join(items)
+              for label, items in (("추가한", additions), ("수정한", edits)) if items]
+    return "\n\n".join(groups) or None
 
 
 def publish():
@@ -119,7 +136,7 @@ def publish():
     before = git("show", f"{remote}:{PAGE}", keep_newlines=True)
     after = (git("show", f"{head}:{PAGE}", keep_newlines=True) if retry
              else (ROOT / PAGE).read_text(encoding="utf-8"))
-    review = summarize_additions(before, after) or preview
+    review = summarize_changes(before, after) or preview
     print(f"게시할 파일: {PAGE}\n대상: origin/main\n\n{review}\n")
     if input("이 변경을 GitHub에 게시할까요? [y/N] ").strip().lower() not in {"y", "yes"}:
         print("게시를 취소했습니다.")

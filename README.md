@@ -16,6 +16,7 @@
 | --- | --- | --- |
 | 준비·투고 중인 논문 추가 | **Work in Progress 추가** → 제목·저자 입력 → 목표 학술지와 투고 상태가 있으면 입력 → **논문 추가** | `docs/archive/publications.html` |
 | 국제 저널 게재 논문 추가 | **International Journals 추가** → 제목·저자 입력 → 학술지명·연도·권(호)·쪽수 또는 논문번호 입력 → DOI가 있으면 `https://doi.org/…` 전체 주소 입력 → **논문 추가** | `docs/archive/publications.html` |
+| 기존 논문 수정 | **기존 논문 수정** → 제목 검색 → 해당 항목의 **논문 수정** → 필요한 항목을 고친 뒤 **수정 저장** | `docs/archive/publications.html` |
 | 새 공지 작성 | **새 공지 작성** → 제목·본문 입력 → 행사일이 있는 경우 날짜 선택 → 저장 | `docs/notices.html` |
 | 기존 공지 수정 | **기존 공지 수정** → 목록에서 제목을 눌러 글을 펼침 → **Edit notice** → 수정 후 저장. 한영 퇴임식 공지는 한 폼에서 두 언어의 제목·본문과 공통 행사일을 수정 | `docs/notices.html` |
 
