@@ -114,8 +114,8 @@
         <p>한양대학교 RSC 연구실 홈페이지는 GitHub Pages에서 운영합니다. 운영 저장소를 PC에 복제한 뒤 그 폴더에서 수정하세요. 미리보기로 확인한 변경을 <code>main</code>에 푸시하면 <code>docs/</code>가 공개됩니다.</p>
         <p class="source"><a href="https://hanyang-rsc-lab.github.io/">공개 홈페이지</a> · <a href="https://github.com/hanyang-rsc-lab/hanyang-rsc-lab.github.io">운영 저장소</a> · <a href="https://github.com/hanyang-rsc-lab/hanyang-rsc-lab.github.io/actions">배포 진행 상황</a></p>
         <table><thead><tr><th scope="col">공개 메뉴</th><th scope="col">인계 시점의 내용</th></tr></thead><tbody>
-          <tr><th scope="row">Professor</th><td>백상현 교수 소개·연구·이력, 교수실과 대학원 연구실의 위치·전화</td></tr>
-          <tr><th scope="row">Member</th><td>재학생 6명의 영문 프로필과 공개 이메일. 입학연도순 명단과 연구실 단체사진</td></tr>
+          <tr><th scope="row">Professor</th><td>백상현 교수 소개·연구·이력, 교수실과 대학원 연구실의 위치</td></tr>
+          <tr><th scope="row">Member</th><td>재학생 6명의 입학연도와 연구 주제, 연구실 단체사진</td></tr>
           <tr><th scope="row">Publications</th><td>연구 실적 195건. 논문·발표와 표준·책·특허 등을 두 묶음으로 구분하며, 첫 분류는 Work in Progress</td></tr>
           <tr><th scope="row">Alumni</th><td>졸업생 41명. 최근 졸업연도순으로 배치하며 이름·연도 검색 지원</td></tr>
           <tr><th scope="row">Notices</th><td>제목을 펼쳐 읽는 공지 게시판. 첫 글은 2027년 6월 18일(금) 퇴임식 한·영 안내</td></tr>
@@ -169,7 +169,7 @@
       <section id="files"><h2>어떤 소스 파일을 관리하나요?</h2>
         <p>GitHub에 연결한 뒤에는 연구실 저장소의 <code>main</code>을 공동 운영 기준으로 삼습니다. <code>docs/</code>는 방문자에게 배포할 사이트이고, 최상위의 실행 파일과 편집 도구는 담당자가 PC에서 사용합니다.</p>
         <table class="files"><thead><tr><th scope="col">프로젝트 안의 경로</th><th scope="col">용도와 수정할 때의 기준</th></tr></thead><tbody>
-          <tr><th scope="row"><span class="file">docs/index.html · docs/member.html</span></th><td>교수·재학생 소개. 이름, 입학연도, 이메일, 사진 경로를 해당 인물과 함께 확인합니다.</td></tr>
+          <tr><th scope="row"><span class="file">docs/index.html · docs/member.html</span></th><td>교수·재학생 소개. 이름, 입학연도, 연구 주제, 사진 경로를 해당 인물과 함께 확인합니다.</td></tr>
           <tr><th scope="row"><span class="file">docs/archive/publications.html · docs/archive/alumni.html</span></th><td>논문·동문 자료. 논문 추가는 관리 도구를 사용합니다. 직접 고칠 때는 이미 쓰는 글 ID와 관리용 HTML 주석을 보존합니다.</td></tr>
           <tr><th scope="row"><span class="file">docs/notices.html</span></th><td>공지 목록과 본문. 관리 화면에서 저장하면 게시판이 이 파일에 기록됩니다.</td></tr>
           <tr><th scope="row"><span class="file">docs/assets/ · CSS · JS</span></th><td>사진·논문 첨부·글꼴과 라이선스는 assets에 있습니다. <code>docs/styles.css</code>는 공통 디자인, <code>docs/archive/archive.js</code>는 검색과 분류 탭을 담당합니다. Pages용 <code>docs/.nojekyll</code>도 함께 보관합니다.</td></tr>

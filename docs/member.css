@@ -13,6 +13,4 @@
 .member-list p { margin: .4rem 0 0; font-size: .96rem; }
 .member-list .member-admitted { font-size: .86rem; color: var(--muted); }
 .member-list li > div { min-width: 0; }
-.member-list a { display: block; width: fit-content; max-width: 100%; overflow-wrap: anywhere; margin-top: .55rem; color: var(--accent); font-size: .9rem; }
-.member-list a[href^="mailto:"] { text-decoration: none; }
 @media(max-width:640px) { .member-intro { grid-template-columns: 1fr; gap: 1.4rem; } }
