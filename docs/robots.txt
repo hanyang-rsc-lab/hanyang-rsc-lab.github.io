@@ -30,3 +30,5 @@ Disallow: /
 # Ordinary search, user-initiated fetches and other unlisted clients may visit.
 User-agent: *
 Allow: /
+
+Sitemap: https://hanyang-rsc-lab.github.io/sitemap.xml
