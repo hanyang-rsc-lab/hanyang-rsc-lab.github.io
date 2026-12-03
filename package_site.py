@@ -23,7 +23,7 @@ PUBLIC_PAGES = (
     "docs/archive/alumni.html", "docs/notices.html",
     "docs/google2c14b93fe8e4f099.html",
 )
-PUBLIC_EXCEPTIONS = {"docs/.nojekyll", "docs/assets/fonts/OFL.txt", "docs/robots.txt"}
+PUBLIC_EXCEPTIONS = {"docs/.nojekyll", "docs/assets/fonts/OFL.txt", "docs/robots.txt", "docs/sitemap.xml"}
 PUBLIC_SUFFIXES = {".html", ".css", ".js", ".jpg", ".png", ".webp", ".pdf", ".woff2"}
 CSS_URL = re.compile(r"""\burl\(\s*["']?([^)"']+?)["']?\s*\)""", re.IGNORECASE)
 
